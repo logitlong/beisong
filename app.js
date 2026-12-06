@@ -1,7 +1,7 @@
 // 30篇背诵（北外法）· 页面
 // 每天：卡句本（到期的卡住句子）→ 复习第 N-1 / N-4 / N-10 篇（提示一次比一次少）→ 新背第 N 篇（精读 → 逐句背 → 通篇背 → 运用）→ 巩固抽查
 import { ENV, DEFAULT_REPO, detectEnv, ghCfg, setGhCfg, canSync, testToken, clearContentCache, loadContent, audioUrl, prefetchAll,
-  loadLocalState, writeLocalState, sync, syncNow } from "./store.js?v=fd2af95f4a";
+  loadLocalState, writeLocalState, sync, syncNow } from "./store.js?v=bf9d7c173f";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,9 @@ function save() {
 }
 async function doSync() {
   const changed = await syncNow(() => S, (m) => { S = m; writeLocalState(S); });
-  if (changed) route();
+  // 别的设备有新记录：只在「看」的页面上重画；正在背、正在考的时候不打断
+  const r = (location.hash.match(/^#\/(\w+)/) || [, "today"])[1];
+  if (changed && !R && ["today", "list", "stats", "cards"].includes(r)) route();
 }
 sync.onChange = () => renderNav();
 
@@ -178,6 +180,7 @@ $("#syncBtn").onclick = () => { location.hash = "#/sync"; };
 // ---------- 路由 ----------
 function route() {
   if (!S) return;
+  R = null;
   stopAt = null; loopSeg = null; au.pause();
   const h = location.hash.slice(2).split("?");
   const [r, a, b] = h[0].split("/");
@@ -424,7 +427,7 @@ function cueHtml(p, i, cue) {
 }
 function drawRecall() {
   const { items, k, shown, title } = R;
-  if (k >= items.length) return R.onDone(R.res);
+  if (k >= items.length) { const r = R; R = null; return r.onDone(r.res); }
   const it = items[k], p = byNo(it.no), s = p.sents[it.i];
   const stuckN = R.res.filter((x) => !x.ok).length;
   main().innerHTML = `<a class="back" href="${R.back}">${I.back} 返回</a>
