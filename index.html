@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- jp-ui:start（由 共用UI/同步.py 生成，别手改） -->
+<style>
+/* =====================================================================
+   日语学习 · 共用 UI（jp-ui.css）
+   来源：宅建学习站的暖色元气风（珊瑚主色、Nunito 圆体数字、大圆角卡片），
+   再加一点多邻国的感觉：厚底立体按钮、粗圆体标题、胶囊进度条、按下去会"陷"一下。
+   用法：每个项目把这份文件复制到自己的静态目录，在自己的 CSS 之前引入；
+   项目自己的颜色变量都指向这里的 --u-* 变量，改这一份就能统一换肤。
+   改了这份之后运行  共用UI/同步.sh  把它复制到所有项目。
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap");
+
+:root {
+  /* 底色与文字 */
+  --u-bg: #fff8f1; --u-panel: #ffffff; --u-sunk: #fbf1e7;
+  --u-ink: #2c2a27; --u-ink-2: #4f4943; --u-muted: #766d63;   /* 浅色下说明文字对比度 ≥ 4.8:1 */
+  --u-line: #eadfd1; --u-line-2: #dccbb7;                       /* 边框要看得出来，卡片才不会"化"在底色里 */
+  /* 主色：珊瑚。浅色模式下所有颜色都要能当文字用：在白底上对比度 ≥ 4.5:1 */
+  --u-accent: #c2461d; --u-accent-soft: #fcede6; --u-accent-deep: #9a3512;
+  /* 状态 */
+  --u-good: #14805e; --u-good-soft: #e1f5ee; --u-good-deep: #0d6248;
+  --u-warn: #9a5d0c; --u-warn-soft: #faeeda;
+  --u-bad: #c4302b; --u-bad-soft: #fcebeb; --u-bad-deep: #9c2320;
+  --u-hl: #fde7a8;
+  /* 四个板块的颜色（学习地图里的 听 / 说 / 词汇语法 / 考证） */
+  --u-listen: #1c74b8; --u-listen-soft: #e3f1fc; --u-listen-deep: #145a90;
+  --u-speak: #6c63d9;  --u-speak-soft: #eeedfe;  --u-speak-deep: #4f46b8;
+  --u-vocab: #0b7c61;  --u-vocab-soft: #e1f5ee;  --u-vocab-deep: #075c47;
+  --u-exam: #9a5d0c;   --u-exam-soft: #faeeda;   --u-exam-deep: #774606;
+  /* 形状 */
+  --u-radius: 16px; --u-radius-sm: 12px; --u-radius-lg: 22px;
+  --u-shadow: 0 1px 2px rgba(120,80,40,.05), 0 4px 14px rgba(120,80,40,.05);
+  --u-pop: 0 16px 40px rgba(80,50,20,.18);
+  --u-press: 4px;  /* 立体按钮底边厚度 */
+  --u-edge: rgba(110,70,30,.16);  /* 任何底色按钮通用的立体底边 */
+  --u-on-accent: #ffffff;
+  /* 字体：中文界面用简体字体，日文原文加 lang="ja" 用日文字体 */
+  --u-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
+  --u-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP";
+  --u-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", var(--u-zh), sans-serif;
+  --u-ja: -apple-system, BlinkMacSystemFont, "Segoe UI", var(--u-jp), sans-serif;
+  --u-round: "Nunito", -apple-system, BlinkMacSystemFont, var(--u-zh), sans-serif;
+  --u-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --u-bg: #1b1917; --u-panel: #24211e; --u-sunk: #2b2724;
+    --u-ink: #f2ece4; --u-ink-2: #d2cbc1; --u-muted: #a39b90;
+    --u-line: #36312c; --u-line-2: #463f38;
+    --u-accent: #f0845c; --u-accent-soft: #3a2820; --u-accent-deep: #c0603d;
+    --u-good: #5dcaa5; --u-good-soft: #173a30; --u-good-deep: #3a9a7a;
+    --u-warn: #efa83a; --u-warn-soft: #3a2c14;
+    --u-bad: #f07a75; --u-bad-soft: #3e2222; --u-bad-deep: #c0524e;
+    --u-hl: #574a1d;
+    --u-listen: #6cb6ef; --u-listen-soft: #16304a; --u-listen-deep: #3f88c4;
+    --u-speak: #a9a3f0;  --u-speak-soft: #2a2756;  --u-speak-deep: #7c75d4;
+    --u-vocab: #5dcaa5;  --u-vocab-soft: #133a30;  --u-vocab-deep: #3a9a7a;
+    --u-exam: #efb25a;   --u-exam-soft: #3b2c12;   --u-exam-deep: #c08a35;
+    --u-shadow: none; --u-pop: 0 16px 48px rgba(0,0,0,.5);
+    --u-on-accent: #1b1917; --u-edge: rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --u-bg: #1b1917; --u-panel: #24211e; --u-sunk: #2b2724;
+  --u-ink: #f2ece4; --u-ink-2: #d2cbc1; --u-muted: #a39b90;
+  --u-line: #36312c; --u-line-2: #463f38;
+  --u-accent: #f0845c; --u-accent-soft: #3a2820; --u-accent-deep: #c0603d;
+  --u-good: #5dcaa5; --u-good-soft: #173a30; --u-good-deep: #3a9a7a;
+  --u-warn: #efa83a; --u-warn-soft: #3a2c14;
+  --u-bad: #f07a75; --u-bad-soft: #3e2222; --u-bad-deep: #c0524e;
+  --u-hl: #574a1d;
+  --u-listen: #6cb6ef; --u-listen-soft: #16304a; --u-listen-deep: #3f88c4;
+  --u-speak: #a9a3f0;  --u-speak-soft: #2a2756;  --u-speak-deep: #7c75d4;
+  --u-vocab: #5dcaa5;  --u-vocab-soft: #133a30;  --u-vocab-deep: #3a9a7a;
+  --u-exam: #efb25a;   --u-exam-soft: #3b2c12;   --u-exam-deep: #c08a35;
+  --u-shadow: none; --u-pop: 0 16px 48px rgba(0,0,0,.5);
+  --u-on-accent: #1b1917; --u-edge: rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+
+/* 每个项目在 body 标签上加 u-listen / u-speak / u-vocab 之一，主色就换成这个板块的颜色 */
+.u-listen { --u-c: var(--u-listen); --u-c-soft: var(--u-listen-soft); --u-c-deep: var(--u-listen-deep); }
+.u-speak  { --u-c: var(--u-speak);  --u-c-soft: var(--u-speak-soft);  --u-c-deep: var(--u-speak-deep); }
+.u-vocab  { --u-c: var(--u-vocab);  --u-c-soft: var(--u-vocab-soft);  --u-c-deep: var(--u-vocab-deep); }
+.u-exam   { --u-c: var(--u-exam);   --u-c-soft: var(--u-exam-soft);   --u-c-deep: var(--u-exam-deep); }
+
+/* ---------- 基础 ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body.u {
+  margin: 0; background: var(--u-bg); color: var(--u-ink);
+  font: 15px/1.6 var(--u-sans); -webkit-font-smoothing: antialiased;
+}
+body.u :lang(ja), body.u .ja { font-family: var(--u-ja); }
+body.u h1, body.u h2, body.u h3, body.u .u-title { font-family: var(--u-round); font-weight: 800; letter-spacing: .01em; }
+.u-num { font-family: var(--u-round); font-weight: 800; font-variant-numeric: tabular-nums; }
+body.u ::selection { background: color-mix(in srgb, var(--u-c, var(--u-accent)) 25%, transparent); }
+
+/* ---------- 顶栏：每个项目同一种头 ---------- */
+.u-top {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--u-bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 2px solid var(--u-line);
+}
+.u-top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+.u-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--u-ink); font-family: var(--u-round); font-weight: 900; font-size: 18px; }
+.u-seal {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none;
+  background: var(--u-c, var(--u-accent)); color: var(--u-on-accent);
+  font: 800 17px/1 var(--u-sans);
+  box-shadow: 0 3px 0 var(--u-c-deep, var(--u-accent-deep));
+}
+.u-home { margin-left: auto; font-size: 13px; color: var(--u-muted); text-decoration: none; font-weight: 700; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--u-line); }
+.u-home:hover { color: var(--u-ink); border-color: var(--u-line-2); }
+
+/* ---------- 卡片 ---------- */
+.u-card { background: var(--u-panel); border: 2px solid var(--u-line); border-radius: var(--u-radius-lg); box-shadow: var(--u-shadow); }
+
+/* ---------- 立体按钮（多邻国式） ---------- */
+.u-btn {
+  --b: var(--u-c, var(--u-accent)); --bd: var(--u-c-deep, var(--u-accent-deep));
+  appearance: none; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 800 14px/1 var(--u-round); letter-spacing: .03em;
+  color: var(--u-on-accent); background: var(--b);
+  padding: 11px 18px; border-radius: 14px;
+  box-shadow: 0 var(--u-press) 0 var(--bd);
+  transform: translateY(0); transition: transform .06s, box-shadow .06s, filter .15s;
+  margin-bottom: var(--u-press);
+}
+.u-btn:hover { filter: brightness(1.06); }
+.u-btn:active { transform: translateY(var(--u-press)); box-shadow: 0 0 0 var(--bd); }
+.u-btn:disabled { filter: grayscale(.6); opacity: .55; cursor: not-allowed; transform: none; }
+.u-btn.ghost { background: var(--u-panel); color: var(--u-ink-2); box-shadow: 0 var(--u-press) 0 var(--u-line-2); border: 2px solid var(--u-line-2); }
+.u-btn.good { --b: var(--u-good); --bd: var(--u-good-deep); }
+.u-btn.bad  { --b: var(--u-bad);  --bd: var(--u-bad-deep); }
+.u-btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 11px; --u-press: 3px; }
+.u-btn.lg { padding: 15px 26px; font-size: 16px; border-radius: 16px; }
+
+/* ---------- 进度条（胶囊 + 高光） ---------- */
+.u-bar { height: 14px; border-radius: 99px; background: var(--u-line); overflow: hidden; }
+.u-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--u-c, var(--u-accent)); position: relative; min-width: 14px; }
+.u-bar > i::after { content: ""; position: absolute; left: 7px; right: 7px; top: 3px; height: 3px; border-radius: 99px; background: rgba(255,255,255,.35); }
+
+/* ---------- 胶囊标签 ---------- */
+.u-chip { display: inline-flex; align-items: center; gap: 4px; font: 800 12px/1 var(--u-round); padding: 5px 10px; border-radius: 99px; background: var(--u-c-soft, var(--u-accent-soft)); color: var(--u-c-deep, var(--u-accent-deep)); }
+
+/* ---------- 输入框 ---------- */
+.u-input { font: inherit; color: var(--u-ink); background: var(--u-panel); border: 2px solid var(--u-line-2); border-radius: var(--u-radius-sm); padding: 10px 12px; outline: none; }
+.u-input:focus { border-color: var(--u-c, var(--u-accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-c, var(--u-accent)) 18%, transparent); }
+
+/* ---------- 滚动条 ---------- */
+body.u ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.u ::-webkit-scrollbar-thumb { background: var(--u-line-2); border-radius: 99px; border: 2px solid var(--u-bg); }
+body.u ::-webkit-scrollbar-track { background: transparent; }
+
+/* =====================================================================
+   适配层：各项目原有的通用写法（button / button.primary / .btn / input / header / h1）
+   只要 body 标签上加 class="u u-板块"，这些元素就自动变成统一样式。
+   选择器都以 body.u 开头（Tailwind 页面加 u-tw 跳过按钮/输入框/卡片这几条），权重高于项目自己的同名规则，所以不用改项目 CSS 的顺序。
+   ===================================================================== */
+body.u { font-family: var(--u-sans); background: var(--u-bg); color: var(--u-ink); }
+body.u h1 { font-family: var(--u-round); font-weight: 900; }
+body.u h2, body.u h3 { font-family: var(--u-round); font-weight: 800; }
+
+/* 普通按钮：只统一"形状"（粗边、圆角、底边立体、圆体字），
+   底色和文字颜色留给各项目自己（它们的颜色变量已经指向本文件），这样项目里各种彩色按钮不会被刷成白色 */
+body.u:not(.u-tw) button:not(.u-raw),
+body.u:not(.u-tw) .btn {
+  font-family: var(--u-round); font-weight: 800; letter-spacing: .02em;
+  border-width: 2px; border-radius: 12px;
+  box-shadow: 0 3px 0 var(--u-edge);
+  transition: transform .06s, box-shadow .06s, filter .15s, background .15s;
+}
+body.u:not(.u-tw) button:not(.u-raw):hover:not(:disabled),
+body.u:not(.u-tw) .btn:hover:not(:disabled) { filter: brightness(.98); }
+body.u:not(.u-tw) button:not(.u-raw):active:not(:disabled),
+body.u:not(.u-tw) .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+body.u:not(.u-tw) button:disabled, body.u:not(.u-tw) .btn:disabled { opacity: .5; box-shadow: none; }
+
+/* 主按钮：板块色实心 + 深色底边 */
+body.u:not(.u-tw) button.primary, body.u:not(.u-tw) .btn.primary, body.u:not(.u-tw) button.big, body.u .u-primary {
+  background: var(--u-c, var(--u-accent)); border-color: var(--u-c, var(--u-accent)); color: var(--u-on-accent);
+  box-shadow: 0 4px 0 var(--u-c-deep, var(--u-accent-deep));
+}
+body.u:not(.u-tw) button.primary:hover:not(:disabled), body.u:not(.u-tw) .btn.primary:hover:not(:disabled), body.u:not(.u-tw) button.big:hover:not(:disabled) {
+  background: var(--u-c, var(--u-accent)); border-color: var(--u-c, var(--u-accent)); color: var(--u-on-accent); filter: brightness(1.07);
+}
+body.u:not(.u-tw) button.primary:active:not(:disabled), body.u:not(.u-tw) .btn.primary:active:not(:disabled), body.u:not(.u-tw) button.big:active:not(:disabled) { transform: translateY(4px); }
+body.u:not(.u-tw) button.big { border-radius: 16px; }
+
+/* 透明/幽灵按钮保持轻量，不加立体底边 */
+body.u:not(.u-tw) button.ghost, body.u:not(.u-tw) button.link, body.u:not(.u-tw) button.icon, body.u:not(.u-tw) button.x, body.u:not(.u-tw) button.close { box-shadow: none; }
+body.u:not(.u-tw) button.ghost:active, body.u:not(.u-tw) button.link:active { transform: none; }
+
+/* 输入框 */
+body.u:not(.u-tw) input[type="text"], body.u:not(.u-tw) input[type="search"], body.u:not(.u-tw) input[type="number"], body.u:not(.u-tw) input:not([type]),
+body.u:not(.u-tw) select, body.u:not(.u-tw) textarea {
+  font-family: inherit; border: 2px solid var(--u-line-2); border-radius: 12px;
+  background: var(--u-panel); color: var(--u-ink);
+}
+body.u:not(.u-tw) input:focus, body.u:not(.u-tw) select:focus, body.u:not(.u-tw) textarea:focus {
+  outline: none; border-color: var(--u-c, var(--u-accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-c, var(--u-accent)) 18%, transparent);
+}
+body.u:not(.u-tw) input[type="range"] { accent-color: var(--u-c, var(--u-accent)); }
+body.u:not(.u-tw) input[type="checkbox"], body.u:not(.u-tw) input[type="radio"] { accent-color: var(--u-c, var(--u-accent)); }
+
+/* 顶栏 */
+body.u > header, body.u > .app > header, body.u header.top {
+  border-bottom: 2px solid var(--u-line);
+}
+body.u kbd { font-family: var(--u-mono); border-radius: 6px; }
+
+/* 标题前的板块印章（听 / 说 / 词），和学习地图的分区一致，一眼就知道自己在哪个板块 */
+.u-listen { --u-seal: "听"; } .u-speak { --u-seal: "说"; } .u-vocab { --u-seal: "词"; } .u-exam { --u-seal: "考"; }
+body.u h1::before {
+  content: var(--u-seal);
+  display: inline-grid; place-items: center; vertical-align: .08em;
+  width: 1.5em; height: 1.5em; margin-right: .5em; border-radius: .42em;
+  font: 800 .72em/1 var(--u-sans); color: var(--u-on-accent);
+  background: var(--u-c, var(--u-accent)); box-shadow: 0 .14em 0 var(--u-c-deep, var(--u-accent-deep));
+}
+body.u h1 small { font-family: var(--u-sans); }
+
+/* 卡片：粗边 + 底边立体，和学习地图一样 */
+body.u:not(.u-tw) .card, body.u:not(.u-tw) .panel {
+  border: 2px solid var(--u-line); border-radius: 18px;
+  box-shadow: 0 3px 0 var(--u-line);
+}
+
+/* Tailwind 页面（u-tw）的实心主按钮也加立体底边 */
+body.u.u-tw button[class*="bg-indigo-6"], body.u.u-tw button[class*="bg-indigo-5"]:not([class*="/"]),
+body.u.u-tw button[class*="bg-emerald-6"], body.u.u-tw button[class*="bg-rose-6"] {
+  box-shadow: 0 4px 0 color-mix(in srgb, currentColor 0%, var(--u-c-deep, var(--u-accent-deep)));
+  font-family: var(--u-round); font-weight: 800; transition: transform .06s, box-shadow .06s;
+}
+body.u.u-tw button[class*="bg-emerald-6"] { box-shadow: 0 4px 0 var(--u-good-deep); }
+body.u.u-tw button[class*="bg-rose-6"] { box-shadow: 0 4px 0 var(--u-bad-deep); }
+body.u.u-tw button[class*="bg-indigo-6"]:active, body.u.u-tw button[class*="bg-emerald-6"]:active, body.u.u-tw button[class*="bg-rose-6"]:active { transform: translateY(4px); box-shadow: none; }
+
+/* =====================================================================
+   AI 选择器（共用UI/jp-ai.js）：右上角的「Claude · Sonnet 5.5 · 高 ▾」，每个用 AI 的板块都一样
+   ===================================================================== */
+.jpai { position: relative; display: inline-flex; vertical-align: middle; font: 14px/1.4 var(--u-sans); color: var(--u-ink); }
+.jpai-btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+  font: 800 13px/1 var(--u-round); color: var(--u-ink); background: var(--u-panel);
+  border: 2px solid var(--u-line-2); border-radius: 99px; padding: 7px 12px; box-shadow: 0 3px 0 var(--u-line-2); }
+.jpai-btn:active { transform: translateY(3px); box-shadow: none; }
+.jpai-btn.claude { border-color: #d97757; box-shadow: 0 3px 0 color-mix(in srgb, #d97757 55%, var(--u-line-2)); }
+.jpai-btn.gemini { border-color: #4285f4; box-shadow: 0 3px 0 color-mix(in srgb, #4285f4 55%, var(--u-line-2)); }
+.jpai-caret { color: var(--u-muted); font-size: 11px; }
+.jpai-dot { width: 9px; height: 9px; border-radius: 50%; background: #d97757; flex: none; }
+.gemini > .jpai-dot, .jpai-opt.gemini .jpai-dot { background: linear-gradient(135deg, #4285f4, #9b72cb 60%, #d96570); }
+.jpai-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 1000; width: 300px; max-width: calc(100vw - 24px);
+  padding: 14px; text-align: left; background: var(--u-panel); color: var(--u-ink);
+  border: 2px solid var(--u-line); border-radius: 18px; box-shadow: var(--u-pop); }
+.jpai-pop[hidden] { display: none; }
+.jpai-desc { font-size: 12.5px; color: var(--u-muted); margin-bottom: 10px; line-height: 1.55; }
+.jpai-opt { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 6px; padding: 9px 11px; cursor: pointer; text-align: left;
+  font: 800 14px var(--u-round); color: var(--u-ink); background: none; border: 2px solid var(--u-line); border-radius: 12px; }
+.jpai-opt.on { border-color: var(--u-c, var(--u-accent)); background: var(--u-c-soft, var(--u-accent-soft)); }
+.jpai-opt:disabled { opacity: .5; cursor: not-allowed; }
+.jpai-opt small { margin-left: auto; font: 600 12px var(--u-sans); }
+.jpai-ok { color: var(--u-good); } .jpai-bad { color: var(--u-bad); } .jpai-off { color: var(--u-muted); }
+.jpai-lbl { display: block; margin: 10px 0 4px; font: 800 12.5px var(--u-round); color: var(--u-muted); }
+.jpai .jpai-pop select.jpai-model { width: 100%; max-width: none; margin: 0; font: 14px var(--u-sans); color: var(--u-ink); background: var(--u-panel); border: 2px solid var(--u-line-2); border-radius: 12px; padding: 8px 10px; }
+.jpai-eff { display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 4px; }
+.jpai-eff button { cursor: pointer; padding: 7px 0; font: 800 12.5px var(--u-round); color: var(--u-ink-2); background: var(--u-panel);
+  border: 2px solid var(--u-line-2); border-radius: 10px; box-shadow: 0 2px 0 var(--u-line-2); }
+.jpai-eff button.on { color: var(--u-on-accent); background: var(--u-c, var(--u-accent)); border-color: var(--u-c, var(--u-accent)); box-shadow: 0 2px 0 var(--u-c-deep, var(--u-accent-deep)); }
+.jpai-note { font-size: 12px; color: var(--u-warn); background: var(--u-warn-soft); border-radius: 10px; padding: 7px 9px; margin: 2px 0 4px; }
+.jpai-foot { font-size: 12px; color: var(--u-muted); margin-top: 10px; line-height: 1.55; }
+.jpai-foot code { font: 11.5px var(--u-mono); }
+.jpai-spin { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--u-line-2); border-top-color: var(--u-muted); border-radius: 50%; animation: jpai-spin .8s linear infinite; }
+@keyframes jpai-spin { to { transform: rotate(360deg); } }
+.jpai-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000; padding: 10px 18px; border-radius: 14px;
+  background: var(--u-ink); color: var(--u-bg); font: 700 14px var(--u-sans); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.jpai-toast.show { opacity: 1; }
+
+</style>
+<!-- jp-ui:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="30篇背诵">
+<title>30篇背诵 · 北外法</title>
+<script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+<style>
+:root { --c: var(--u-accent); --cs: var(--u-accent-soft); --cd: var(--u-accent-deep); }
+body.u.u-speak { --u-c: var(--u-accent); --u-c-soft: var(--u-accent-soft); --u-c-deep: var(--u-accent-deep); --u-seal: "背"; }
+body { margin: 0; background: var(--u-bg); color: var(--u-ink); font-family: var(--u-sans); -webkit-tap-highlight-color: transparent; }
+body.u h1::before { display: none; }
+.ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; }
+.num { font-family: var(--u-round); font-variant-numeric: tabular-nums; }
+.muted { color: var(--u-muted); font-size: 13.5px; } .small { font-size: 12.5px; }
+.ja { font-family: var(--u-ja); }
+h2 { font: 900 15px var(--u-round); margin: 26px 0 10px; }
+h1 { font: 900 21px/1.35 var(--u-round); margin: 0; }
+code { font: 12.5px var(--u-mono); background: var(--u-sunk); padding: 1px 5px; border-radius: 5px; }
+
+/* 顶栏 */
+.u-top-in { max-width: 1100px; gap: 12px; }
+.u-brand small { font: 700 12px var(--u-sans); color: var(--u-muted); margin-left: 2px; }
+.u-brand { white-space: nowrap; flex: none; }
+#btabs { display: none; }
+.tabs { display: flex; gap: 4px; margin-left: 12px; }
+.tabs a { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; color: var(--u-ink-2); text-decoration: none; font: 800 14px var(--u-round); }
+.tabs a:hover { background: var(--u-sunk); }
+.tabs a.on { background: var(--cs); color: var(--cd); }
+.tabs .badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 99px; background: var(--c); color: var(--u-on-accent); font: 800 10px/16px var(--u-round); text-align: center; font-style: normal; padding: 0 4px; box-sizing: border-box; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.top-right .u-home { margin-left: 0; }
+.icon-btn { position: relative; border: 2px solid var(--u-line); background: var(--u-panel); color: var(--u-ink-2); border-radius: 10px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.icon-btn:hover { border-color: var(--u-line-2); color: var(--u-ink); }
+.icon-btn .ic { width: 18px; height: 18px; }
+.sync-dot { position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-radius: 9px; background: var(--u-muted); }
+.sync-dot.ok { background: var(--c); } .sync-dot.err { background: var(--u-ink); box-shadow: 0 0 0 2px var(--u-panel); } .sync-dot.ing { animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+main { max-width: 860px; margin: 0 auto; padding: 22px 20px 120px; }
+.u-card.pad, .pad { padding: 16px 18px; margin-bottom: 12px; }
+.empty { padding: 40px; text-align: center; color: var(--u-muted); }
+.kicker { font: 800 12px var(--u-round); color: var(--cd); letter-spacing: .04em; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--u-muted); text-decoration: none; font: 800 13px var(--u-round); margin-bottom: 10px; }
+.ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.speed { display: inline-flex; gap: 4px; }
+.speed button { font: 800 12px var(--u-round); border: 2px solid var(--u-line-2); background: var(--u-panel); color: var(--u-ink-2); padding: 5px 8px; border-radius: 9px; cursor: pointer; }
+.speed button.on { border-color: var(--c); color: var(--cd); background: var(--cs); }
+kbd { font: 700 11px var(--u-mono); color: inherit; opacity: .75; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; }
+@media (pointer: coarse) { kbd { display: none; } }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 99px; animation: sp .8s linear infinite; vertical-align: -2px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: var(--u-ink); color: var(--u-bg); padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; max-width: 86vw; }
+.toast.show { opacity: 1; }
+audio { height: 36px; max-width: 100%; vertical-align: middle; }
+
+/* 今天 */
+.hero { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-end; padding: 22px 24px; border-radius: var(--u-radius-lg); background: var(--cs); }
+.dayn { font: 900 40px/1.1 var(--u-round); color: var(--cd); margin: 4px 0; }
+.hero-stats { display: flex; gap: 22px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-size: 26px; color: var(--u-ink); } .hero-stats span { font-size: 12.5px; color: var(--u-muted); }
+.todos { display: flex; flex-direction: column; gap: 10px; }
+.todo { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--u-radius); background: var(--u-panel); border: 2px solid var(--u-line); text-decoration: none; color: inherit; box-shadow: var(--u-shadow); }
+.todo:hover { border-color: var(--u-line-2); }
+.todo .tick { width: 26px; height: 26px; border-radius: 99px; border: 2px solid var(--u-line-2); display: grid; place-items: center; flex: none; }
+.todo.done .tick { background: var(--c); border-color: var(--c); color: var(--u-on-accent); }
+.todo.done { opacity: .62; }
+.todo .tx { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.todo .tx b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo .sub { font-size: 13px; color: var(--u-muted); }
+.todo .go { color: var(--u-muted); }
+.pills { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.pill { font: 800 11px var(--u-round); padding: 3px 8px; border-radius: 99px; background: var(--u-sunk); color: var(--u-muted); }
+.pill.ok { background: var(--c); color: var(--u-on-accent); }
+.drills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.drill { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--u-radius); border: 2px solid var(--u-line); background: var(--u-panel); text-decoration: none; color: inherit; }
+.drill:hover { border-color: var(--c); }
+.drill .ic { color: var(--cd); width: 22px; height: 22px; margin-bottom: 4px; }
+.drill b { font: 900 15px var(--u-round); } .drill span { font-size: 12.5px; color: var(--u-muted); }
+.how { margin-top: 26px; font-size: 14px; color: var(--u-ink-2); } .how summary { cursor: pointer; font-weight: 700; color: var(--u-muted); }
+.how li { margin: 8px 0; line-height: 1.7; }
+
+/* 篇目 */
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.prow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--u-radius); background: var(--u-panel); border: 2px solid var(--u-line); }
+.pmain { flex: 1; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+.prow .no, .ph .no { font: 900 18px var(--u-round); color: var(--cd); width: 30px; flex: none; }
+.pt { flex: 1; display: flex; flex-direction: column; min-width: 0; } .pt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt .muted { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lvl { display: flex; gap: 3px; } .lvl i { width: 8px; height: 8px; border-radius: 9px; background: var(--u-line-2); } .lvl i.on { background: var(--c); }
+
+/* 一篇 */
+.ph { display: flex; gap: 12px; align-items: flex-start; } .ph .no { font-size: 24px; padding-top: 2px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 18px; background: var(--u-sunk); padding: 5px; border-radius: 16px; }
+.steps a { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; border-radius: 12px; text-decoration: none; color: var(--u-ink-2); font: 800 14px var(--u-round); }
+.steps a.on { background: var(--u-panel); color: var(--cd); box-shadow: var(--u-shadow); }
+.steps .sn { width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; background: var(--u-line); color: var(--u-ink-2); }
+.steps .sn .ic { width: 12px; height: 12px; }
+.steps a.on .sn { background: var(--c); color: var(--u-on-accent); }
+.summary { padding: 14px 16px; margin-bottom: 14px; background: var(--cs); border-radius: 14px; font-size: 14.5px; line-height: 1.75; }
+.sent { padding: 12px 14px; border-radius: 14px; border: 2px solid var(--u-line); background: var(--u-panel); margin-bottom: 10px; }
+.sent.cur { border-color: var(--c); box-shadow: 0 0 0 3px var(--cs); }
+.sent .row { display: flex; gap: 10px; align-items: flex-start; }
+.sent .n { font-weight: 900; font-size: 12px; color: var(--u-muted); min-width: 16px; padding-top: 6px; }
+.sent .jt { flex: 1; font-size: 17.5px; line-height: 1.8; }
+.sent .zh, .sent .words, .sent .pt, .sent .ai { margin-left: 56px; }
+.sent .zh { color: var(--u-ink-2); font-size: 14.5px; margin-top: 4px; line-height: 1.65; }
+.sent .words { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.w { font-size: 13px; background: var(--u-sunk); border-radius: 8px; padding: 3px 9px; line-height: 1.6; }
+.w > * { margin-right: 6px; }
+.w .kana { color: var(--u-muted); font-size: 12px; }
+.sent .pt { margin-top: 8px; font-size: 13.5px; color: var(--cd); display: flex; flex-direction: row; gap: 6px; align-items: flex-start; line-height: 1.6; } .sent .pt .ic { margin-top: 3px; }
+.hide-zh .zh, .hide-zh .words, .hide-zh .pt { display: none; }
+.narr { font-size: 12px; color: var(--u-muted); border: 1px solid var(--u-line-2); border-radius: 6px; padding: 1px 6px; margin-right: 6px; font-family: var(--u-sans); }
+.play { flex: none; width: 32px; height: 32px; border-radius: 99px; border: 2px solid var(--u-line-2); background: var(--u-panel); cursor: pointer; color: var(--cd); display: grid; place-items: center; padding: 0; }
+.play .ic { width: 13px; height: 13px; }
+.play:hover { border-color: var(--c); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--cd); font: 700 13px var(--u-sans); cursor: pointer; display: inline-flex; gap: 4px; align-items: center; margin-top: 8px; }
+.ai-out:not(:empty) { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--u-sunk); font-size: 14px; line-height: 1.75; }
+.ai-me { font-weight: 700; margin-top: 8px; } .ai-msg { margin: 4px 0 8px; }
+.ai-q { display: flex; gap: 6px; } .ai-q input { flex: 1; padding: 7px 10px; font-size: 14px; }
+.video { width: 100%; max-height: 60vh; border-radius: 14px; background: #000; margin-bottom: 6px; }
+#vbox:not(:empty) { margin-bottom: 14px; }
+.fixlog { margin: 14px 0; } .fixlog summary { cursor: pointer; }
+.foot { margin-top: 18px; }
+
+/* 背 */
+.card { padding: 20px 22px; }
+.phase { font: 800 12px var(--u-round); color: var(--cd); background: var(--cs); padding: 5px 11px; border-radius: 99px; display: inline-block; margin-bottom: 12px; }
+.big { font-size: 22px; line-height: 1.85; min-height: 84px; }
+.cue { color: var(--u-ink-2); font-size: 14.5px; margin-top: 10px; line-height: 1.65; }
+.mask { color: transparent; background: var(--u-sunk); border-radius: 8px; user-select: none; -webkit-user-select: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mask .h { color: var(--u-ink); }
+.prog { display: flex; gap: 4px; margin: 0 0 14px; flex-wrap: wrap; }
+.prog i { flex: 1; min-width: 14px; max-width: 34px; height: 8px; border-radius: 9px; background: var(--u-line); cursor: pointer; }
+.prog i.ok { background: var(--cd); opacity: .5; } .prog i.cur { background: var(--c); }
+.ctrl.rec { border-top: 2px dashed var(--u-line); padding-top: 14px; margin-top: 18px; }
+.lines { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; }
+.line { display: flex; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--u-line); background: var(--u-panel); cursor: pointer; }
+.line .tx { flex: 1; min-width: 0; } .line .ja { font-size: 16.5px; line-height: 1.75; }
+.line > .ja { flex: 1; }
+.line .n { font-size: 12px; font-weight: 900; color: var(--u-muted); padding-top: 4px; min-width: 16px; }
+.line.stuck { border-color: var(--c); background: var(--cs); }
+.line .flag { font: 800 11px var(--u-round); color: var(--cd); align-self: center; white-space: nowrap; }
+.lines .line:not(:has(.tx)) { flex-direction: column; gap: 2px; }
+.nocue .zhcue { display: none; }
+
+/* 回忆卡 */
+.rhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.recall { margin-top: 14px; }
+.recall .src { margin-bottom: 12px; }
+.recall .cue { margin: 0 0 14px; }
+.cue-l { font: 800 11.5px var(--u-round); color: var(--u-muted); margin-bottom: 4px; }
+.zh-cue { font-size: 17px; line-height: 1.65; color: var(--u-ink); }
+.prev { font-size: 16px; color: var(--u-ink-2); line-height: 1.7; margin-top: 4px; }
+.ans { font-size: 21px; line-height: 1.85; min-height: 76px; padding-top: 12px; border-top: 2px dashed var(--u-line); }
+.lvsel { display: flex; gap: 6px; flex-wrap: wrap; }
+.lvsel a { padding: 8px 12px; border-radius: 99px; border: 2px solid var(--u-line-2); text-decoration: none; color: var(--u-ink-2); font: 800 13px var(--u-round); }
+.lvsel a.on { border-color: var(--c); background: var(--cs); color: var(--cd); }
+.done-card .dayn { font-size: 46px; }
+
+/* 运用 */
+.use { padding: 14px 16px; margin-bottom: 12px; }
+.use .ex { font-size: 13px; color: var(--u-muted); margin: 4px 0 8px; }
+.use textarea { width: 100%; box-sizing: border-box; min-height: 60px; font: 16px var(--u-ja); resize: vertical; margin-top: 6px; }
+.fb { margin-top: 8px; font-size: 14px; padding: 8px 12px; border-radius: 10px; background: var(--cs); line-height: 1.65; }
+.fb.no { background: var(--u-sunk); } .fb .fix { font-family: var(--u-ja); font-weight: 700; }
+
+/* 记录 */
+.statgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat b { font-size: 28px; color: var(--cd); } .stat b small { font-size: 15px; color: var(--u-muted); } .stat span { font-size: 12.5px; color: var(--u-muted); }
+.heat { display: grid; grid-template-rows: repeat(7, 13px); grid-auto-flow: column; grid-auto-columns: 13px; gap: 3px; }
+.heat i { border-radius: 3px; background: var(--u-line); }
+.heat .h1 { background: color-mix(in srgb, var(--c) 30%, var(--u-line)); } .heat .h2 { background: color-mix(in srgb, var(--c) 55%, var(--u-line)); }
+.heat .h3 { background: color-mix(in srgb, var(--c) 80%, var(--u-line)); } .heat .h4 { background: var(--c); }
+.mastery > div { display: grid; grid-template-columns: 130px 1fr 28px; gap: 10px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+.mastery .u-bar { height: 10px; } .mastery b { text-align: right; }
+.form { display: flex; flex-direction: column; gap: 8px; max-width: 460px; margin-top: 10px; }
+
+/* 手机：底部导航 */
+@media (max-width: 720px) {
+  .u-brand small, .u-home { display: none !important; }
+  #tabs { display: none; }
+  #btabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 60; background: color-mix(in srgb, var(--u-panel) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 2px solid var(--u-line); justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  #btabs a { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 10px; }
+  #btabs a .ic { width: 22px; height: 22px; }
+  .top-right { gap: 6px; } .jpai-name { display: none; }
+  main { padding: 16px 14px 110px; }
+  .hero { padding: 18px; } .dayn { font-size: 34px; }
+  .drills { grid-template-columns: 1fr; }
+  .statgrid { grid-template-columns: repeat(2, 1fr); }
+  .sent .zh, .sent .words, .sent .pt, .sent .ai { margin-left: 0; }
+  .big { font-size: 20px; } .ans { font-size: 19px; }
+  .steps a { font-size: 13px; flex-direction: column; gap: 3px; padding: 7px 2px; }
+  .ctrl .u-btn { flex: 1 1 auto; }
+  .mastery > div { grid-template-columns: 96px 1fr 24px; }
+}
+</style>
+</head>
+<body class="u u-speak">
+<header class="u-top">
+  <div class="u-top-in">
+    <a class="u-brand" href="#/today"><span class="u-seal">背</span>30篇背诵<small>北外法</small></a>
+    <nav id="tabs" class="tabs"></nav>
+    <div class="top-right">
+      <span id="aiSlot"></span>
+      <button class="icon-btn" id="syncBtn" title="同步"></button>
+      <button class="icon-btn" id="theme" title="外观"></button>
+      <button class="icon-btn" id="fs" title="全屏"></button>
+      <a class="u-home" id="home" href="http://localhost:4100" title="回日语学习地图" hidden>学习地图</a>
+    </div>
+  </div>
+</header>
+<main id="main"><div class="empty">载入中…</div></main>
+<nav id="btabs" class="tabs"></nav>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js?v=fd2af95f4a"></script>
+<!-- jp-ai:start（由 共用UI/同步.py 生成，别手改） -->
+<script>
+/* =====================================================================
+   日语学习 · 共用 AI 选择器（网页端）
+   照随口说右上角那个做的：点开选 Claude / Gemini → 模型 → 思考强度（低/中/高…），
+   选完存到本项目服务器（POST /api/ai），之后这个项目所有 AI 功能都用它。
+   用法：页面里放一个 <span data-jp-ai></span>，就会自动变成选择按钮。
+     可选属性：data-base="接口前缀"   data-desc="这里选的 AI 用在哪些功能（一句话）"
+   React 等动态页面：window.jpAi.mount(元素, { base, desc })
+   选完会在 window 上发 "jp-ai-change" 事件（detail = { provider, model, effort }）。
+   这份文件由 共用UI/同步.py 写进各项目页面，别在项目里手改。
+   ===================================================================== */
+(function () {
+  if (window.jpAi) return;
+  const EFF = { "": "自动（按功能）", low: "低 · 最快", medium: "中", high: "高", xhigh: "很高", max: "最高 · 最慢最仔细" };
+  const EFF_SHORT = { low: "低", medium: "中", high: "高", xhigh: "很高", max: "最高" };
+  const NAME = { claude: "Claude", gemini: "Gemini" };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let toastEl;
+  const toast = (t) => {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "jpai-toast"; document.body.appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  };
+
+  function mount(host, opts = {}) {
+    if (!host || host.dataset.jpAiMounted) return;
+    host.dataset.jpAiMounted = "1";
+    const base = opts.base ?? host.dataset.base ?? "";
+    const desc = opts.desc ?? host.dataset.desc ?? "这个项目里所有用到 AI 的功能，都用这里选的 AI。";
+    host.classList.add("jpai");
+    host.innerHTML = `<button type="button" class="jpai-btn u-raw" title="切换 AI：Claude / Gemini、模型、思考强度"><span class="jpai-dot"></span><span class="jpai-name">AI</span><span class="jpai-caret">▾</span></button><div class="jpai-pop" hidden></div>`;
+    const btn = host.querySelector(".jpai-btn"), pop = host.querySelector(".jpai-pop");
+    let cur = { provider: "claude", model: "", effort: "" }, opt = null;
+
+    const api = async (p, body) => {
+      const r = await fetch(base + p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+      if (!r.ok) throw new Error("服务器没有返回 AI 设置（" + r.status + "）");
+      return r.json();
+    };
+    const models = () => opt?.models?.[cur.provider] || [];
+    const curModel = () => models().find((m) => m.id === cur.model);
+    const effortsFor = () => (curModel()?.efforts?.length ? curModel().efforts : ["low", "medium", "high", "xhigh", "max"]);
+
+    function renderBtn() {
+      btn.className = "jpai-btn u-raw " + cur.provider;
+      const m = curModel();
+      const fb = cur.provider === "claude" && cur.model ? cur.model.replace(/^claude-/, "").replace(/-(\d+)-(\d+)$/, " $1.$2").replace(/^\w/, (c) => c.toUpperCase()) : "";
+      const mn = cur.model ? (m?.name || fb || cur.model).replace(/^Gemini \d+ /, "").replace(/（.*）/, "") : "自动";
+      host.querySelector(".jpai-name").textContent = NAME[cur.provider] + " · " + mn + (cur.effort ? " · " + EFF_SHORT[cur.effort] : "");
+    }
+    function renderPop() {
+      const st = opt?.status || {}, provs = opt?.providers || ["claude", "gemini"], ms = models();
+      const note = opt?.notes?.[cur.provider];
+      pop.innerHTML = `<div class="jpai-desc">${esc(desc)} 都走本机登录的套餐额度，不用 API Key。</div>
+        ${["claude", "gemini"].map((k) => {
+          const can = provs.includes(k);
+          const s = !opt ? `<span class="jpai-spin"></span>` : !can ? `<span class="jpai-off">这里用不了</span>` : st[k]?.ok ? `<span class="jpai-ok">● 已登录</span>` : `<span class="jpai-bad">● ${esc(st[k]?.detail || "未登录")}</span>`;
+          return `<button type="button" class="jpai-opt u-raw ${k}${cur.provider === k ? " on" : ""}" data-prov="${k}"${can ? "" : " disabled"}><span class="jpai-dot"></span>${NAME[k]}<small>${s}</small></button>`;
+        }).join("")}
+        ${opt?.notes?.all ? `<div class="jpai-note">${esc(opt.notes.all)}</div>` : ""}
+        <label class="jpai-lbl">模型</label>
+        <select class="jpai-model">${[{ id: "", name: "自动（按功能）", desc: "每个功能用调好的默认模型" }, ...ms].map((m) => `<option value="${esc(m.id)}"${m.id === cur.model ? " selected" : ""}>${esc(m.name)}${m.desc ? " — " + esc(m.desc) : ""}</option>`).join("")}${!opt ? `<option>读取中…</option>` : ""}</select>
+        <label class="jpai-lbl">思考强度</label>
+        <div class="jpai-eff">${["", ...effortsFor()].map((e) => `<button type="button" class="u-raw${(cur.effort || "") === e ? " on" : ""}" data-eff="${e}" title="${esc(EFF[e] || e)}">${e ? EFF_SHORT[e] : "自动"}</button>`).join("")}</div>
+        <div class="jpai-foot">${note ? esc(note) + "<br>" : ""}${cur.provider === "gemini" ? "Gemini 用 Gemini App 自带的 Antigravity（agy），登录的是你的 Google 账号。" : "Claude 用本机 Claude Code 的登录。"}${cur.model ? `<br><code>${esc(cur.model)}</code>` : ""}</div>`;
+      pop.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => { if (b.dataset.prov !== cur.provider) save({ provider: b.dataset.prov, model: "", effort: cur.effort }); }));
+      pop.querySelector(".jpai-model").onchange = (e) => save({ ...cur, model: e.target.value });
+      pop.querySelectorAll("[data-eff]").forEach((b) => (b.onclick = () => save({ ...cur, effort: b.dataset.eff })));
+    }
+    async function save(next) {
+      try {
+        cur = await api("/api/ai", next); renderBtn(); renderPop();
+        toast(`接下来用 ${NAME[cur.provider]}${cur.model ? " · " + (curModel()?.name || cur.model) : ""}${cur.effort ? " · 思考强度" + EFF_SHORT[cur.effort] : ""}`);
+        window.dispatchEvent(new CustomEvent("jp-ai-change", { detail: { ...cur } }));
+      } catch (e) { toast(e.message); }
+    }
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      pop.hidden = !pop.hidden;
+      if (!pop.hidden) { renderPop(); if (!opt) api("/api/ai/options").then((o) => { opt = o; renderPop(); renderBtn(); }).catch(() => {}); }
+    };
+    pop.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => (pop.hidden = true));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") pop.hidden = true; });
+    api("/api/ai").then((a) => { cur = a; renderBtn(); }).catch(() => { host.querySelector(".jpai-name").textContent = "AI 未连接"; });
+    // 后台把选项也读好，按钮上能显示模型的正式名字
+    setTimeout(() => api("/api/ai/options").then((o) => { opt = o; renderBtn(); }).catch(() => {}), 1500);
+  }
+
+  window.jpAi = { mount };
+  const scan = () => document.querySelectorAll("[data-jp-ai]:not([data-jp-ai-mounted])").forEach((el) => mount(el));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+<!-- jp-ai:end -->
+</body>
+</html>
